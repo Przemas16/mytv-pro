@@ -198,6 +198,28 @@ $("loadUrl").addEventListener("click",async()=>{
  }
 });
 
+ let touchStartX=0;
+let touchStartY=0;
+
+$("player").addEventListener("touchstart",function(e){
+ const t=e.changedTouches[0];
+ touchStartX=t.screenX;
+ touchStartY=t.screenY;
+},{passive:true});
+
+$("player").addEventListener("touchend",function(e){
+ const t=e.changedTouches[0];
+ const dx=t.screenX-touchStartX;
+ const dy=t.screenY-touchStartY;
+
+ if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)){
+  if(dx<0){
+   if(currentIndex<channels.length-1) playChannel(currentIndex+1);
+  }else{
+   if(currentIndex>0) playChannel(currentIndex-1);
+  }
+ }
+},{passive:true});
 })();
 </script>
 </body>
