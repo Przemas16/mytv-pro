@@ -222,6 +222,21 @@ $("player").addEventListener("touchend",function(e){
  }
 },{passive:true});
 })();
+ try{
+ const saved=localStorage.getItem("mytv_channels");
+ if(saved){
+  const restored=JSON.parse(saved);
+  if(Array.isArray(restored)){
+   channels=restored;
+   currentCategory="Wszystkie";
+   renderCategories();
+   renderChannels();
+   $("programList").textContent="Wczytano kanałów: "+channels.length;
+  }
+ }
+}catch(e){
+ console.log("Nie udało się odczytać zapisanej playlisty",e);
+ }
 </script>
 </body>
 </html>
