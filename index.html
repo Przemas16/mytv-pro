@@ -163,6 +163,7 @@ function loadPlaylist(text){
   return;
  }
  channels=parsed;
+ localStorage.setItem("mytv_channels",JSON.stringify(channels));
  currentCategory="Wszystkie";
  currentIndex=-1;
  renderCategories();
