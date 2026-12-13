@@ -1,888 +1,202 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d18">
 <title>MyTV Pro</title>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#080d18;
-  --panel:#111a2b;
-  --panel2:#172238;
-  --line:#26344d;
-  --text:#f4f7ff;
-  --muted:#9aabc4;
-  --accent:#20c997;
-}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font:15px/1.4 system-ui,Arial,sans-serif;
-}
-button,input{font:inherit}
+body{margin:0;background:#080d18;color:#fff;font-family:Arial,sans-serif}
+header{height:58px;background:#111a2b;display:flex;align-items:center;padding:0 16px;gap:12px;border-bottom:1px solid #26334a}
+.logo{font-size:21px;font-weight:bold;color:#36d399}
+nav{display:flex;gap:8px;margin-left:auto}
+nav button,.btn{background:#202d43;color:#fff;border:0;border-radius:8px;padding:11px 14px;font-weight:bold}
+nav button.active{background:#087e68}
+main{padding:14px;max-width:1200px;margin:auto}
+.panel{display:none}
+.panel.active{display:block}
+.layout{display:grid;grid-template-columns:190px 1fr;gap:12px}
+aside,.content,.card{background:#111a2b;border:1px solid #26334a;border-radius:12px;padding:14px}
+h2{font-size:18px;margin:4px 0 14px}
 button{cursor:pointer}
-.topbar{
-  height:62px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 16px;
-  background:#0d1524;
-  border-bottom:1px solid var(--line);
-  position:sticky;
-  top:0;
-  z-index:10;
-}
-.brand{font-size:20px;font-weight:800}
-.brand span{color:var(--accent)}
-.status{font-size:12px;color:var(--muted)}
-.tabs{
-  display:flex;
-  gap:6px;
-  padding:10px 12px;
-  background:#0d1524;
-  border-bottom:1px solid var(--line);
-  position:sticky;
-  top:62px;
-  z-index:9;
-}
-.tab{
-  border:1px solid transparent;
-  background:transparent;
-  color:var(--muted);
-  padding:10px 15px;
-  border-radius:10px;
-  font-weight:700;
-}
-.tab.active{
-  background:var(--accent);
-  color:#04150f;
-}
-main{
-  padding:14px;
-  max-width:1500px;
-  margin:auto;
-}
-.view{display:none}
-.view.active{display:block}
-.tv-layout{
-  display:grid;
-  grid-template-columns:220px minmax(0,1fr) 270px;
-  gap:12px;
-  min-height:calc(100vh - 150px);
-}
-.panel{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:14px;
-  overflow:hidden;
-  min-width:0;
-}
-.panel-title{
-  padding:13px 14px;
-  font-weight:800;
-  border-bottom:1px solid var(--line);
-}
-.category-list,.channel-list{
-  padding:8px;
-  max-height:calc(100vh - 225px);
-  overflow:auto;
-}
-.item{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  width:100%;
-  border:0;
-  background:transparent;
-  color:var(--text);
-  text-align:left;
-  padding:10px;
-  border-radius:9px;
-  margin:2px 0;
-}
-.item:hover,.item.selected{background:var(--panel2)}
-.item.selected{outline:1px solid #236b60}
-.count{
-  margin-left:auto;
-  color:var(--muted);
-  font-size:12px;
-}
-.player-wrap{padding:12px}
-.video-box{
-  background:#000;
-  border-radius:11px;
-  overflow:hidden;
-  aspect-ratio:16/9;
-  display:grid;
-  place-items:center;
-  position:relative;
-}
-video{
-  width:100%;
-  height:100%;
-  background:#000;
-  object-fit:contain;
-}
-.player-placeholder{
-  position:absolute;
-  text-align:center;
-  color:#8da0ba;
-  padding:20px;
-  pointer-events:none;
-}
-.now-title{
-  font-size:18px;
-  font-weight:800;
-  margin:12px 0 3px;
-}
-.now-sub{font-size:13px;color:var(--muted)}
-.player-controls{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:12px;
-}
-.action{
-  border:1px solid var(--line);
-  background:var(--panel2);
-  color:var(--text);
-  padding:9px 12px;
-  border-radius:9px;
-}
-.action.primary{
-  background:var(--accent);
-  color:#03150f;
-  border-color:var(--accent);
-  font-weight:800;
-}
-.search{
-  width:100%;
-  padding:10px 11px;
-  background:#0b1321;
-  border:1px solid var(--line);
-  border-radius:9px;
-  color:var(--text);
-  outline:none;
-}
-.channel-logo{
-  width:30px;
-  height:30px;
-  border-radius:7px;
-  object-fit:contain;
-  background:#0b1321;
-  flex:none;
-}
-.empty{
-  padding:22px;
-  text-align:center;
-  color:var(--muted);
-}
-.settings-card{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:16px;
-  margin-bottom:12px;
-}
-h2{font-size:19px;margin:0 0 10px}
-p.help{
-  color:var(--muted);
-  font-size:13px;
-  margin:6px 0 12px;
-}
-.field{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-}
-.field input[type=text],
-.field input[type=url]{
-  flex:1;
-  min-width:180px;
-  padding:11px;
-  background:#0b1321;
-  border:1px solid var(--line);
-  border-radius:9px;
-  color:var(--text);
-}
-.notice{
-  color:var(--muted);
-  font-size:12px;
-  margin-top:10px;
-}
-.program-row{
-  padding:13px;
-  border-bottom:1px solid var(--line);
-}
-.program-row:last-child{border-bottom:0}
-.program-name{font-weight:700}
-.program-meta{
-  color:var(--muted);
-  font-size:12px;
-  margin-top:3px;
-}
-@media(max-width:900px){
-  .tv-layout{
-    grid-template-columns:180px minmax(0,1fr);
-  }
-  .channels-panel{grid-column:1/-1}
-  .channel-list{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    max-height:230px;
-  }
-}
-@media(max-width:560px){
-  main{padding:9px}
-  .topbar{height:56px}
-  .tabs{top:56px;padding:8px;gap:4px}
-  .tab{
-    flex:1;
-    padding:10px 5px;
-    font-size:13px;
-  }
-  .tv-layout{
-    display:flex;
-    flex-direction:column;
-  }
-  .category-list{
-    display:flex;
-    gap:5px;
-    max-height:none;
-    overflow:auto;
-  }
-  .category-list .item{
-    white-space:nowrap;
-    width:auto;
-    flex:none;
-  }
-  .channel-list{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    max-height:230px;
-  }
-  .video-box{aspect-ratio:16/9}
-  .panel-title{padding:11px}
-}
+input{width:100%;padding:12px;background:#080d18;color:white;border:1px solid #40516b;border-radius:8px;margin:6px 0}
+#categories button,.channel{display:block;width:100%;text-align:left;margin:5px 0;padding:10px;background:#202d43;color:#fff;border:0;border-radius:7px}
+.channel.selected{background:#087e68}
+#player{width:100%;background:#000;aspect-ratio:16/9;border-radius:10px}
+#channelList{max-height:430px;overflow:auto}
+.muted{color:#9eabc0;font-size:13px}
+@media(max-width:650px){.layout{grid-template-columns:1fr}nav button{padding:9px 8px;font-size:12px}header{padding:0 8px}.logo{font-size:17px}}
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">MyTV <span>PRO</span></div>
-  <div class="status" id="status">Gotowy</div>
-</header>
-<nav class="tabs" aria-label="Nawigacja">
-  <button class="tab active" type="button" data-view="tv">Telewizja</button>
-  <button class="tab" type="button" data-view="programs">Programy</button>
-  <button class="tab" type="button" data-view="settings">Ustawienia</button>
+<header>
+<div class="logo">MyTV Pro</div>
+<nav>
+<button class="active" data-tab="tv">Telewizja</button>
+<button data-tab="programs">Programy</button>
+<button data-tab="settings">Ustawienia</button>
 </nav>
+</header>
 <main>
-
-<section class="view active" id="view-tv">
-  <div class="tv-layout">
-
-    <aside class="panel">
-      <div class="panel-title">Kategorie</div>
-      <div class="category-list" id="categories">
-        <div class="empty">Wczytaj playlistę M3U.</div>
-      </div>
-    </aside>
-
-    <section class="panel">
-      <div class="player-wrap">
-
-        <div class="video-box">
-          <video id="video" controls playsinline></video>
-          <div class="player-placeholder" id="placeholder">
-            Wybierz kanał z listy lub wczytaj playlistę.
-          </div>
-        </div>
-
-        <div class="now-title" id="now-title">
-          Nie wybrano kanału
-        </div>
-
-        <div class="now-sub" id="now-sub">
-          MyTV Pro • Odtwarzacz
-        </div>
-
-        <div class="player-controls">
-          <button class="action" id="prev-btn" type="button">
-            ◀ Poprzedni
-          </button>
-
-          <button class="action" id="next-btn" type="button">
-            Następny ▶
-          </button>
-
-          <button class="action" id="fullscreen-btn" type="button">
-            ⛶ Pełny ekran
-          </button>
-        </div>
-
-      </div>
-    </section>
-
-    <aside class="panel channels-panel">
-      <div class="panel-title">Kanały</div>
-
-      <div style="padding:8px 8px 0">
-        <input
-          class="search"
-          id="channel-search"
-          type="search"
-          placeholder="Szukaj kanału..."
-        >
-      </div>
-
-      <div class="channel-list" id="channels">
-        <div class="empty">Brak kanałów.</div>
-      </div>
-    </aside>
-
-  </div>
+<section id="tv" class="panel active">
+<h2>Telewizja</h2>
+<div class="layout">
+<aside>
+<strong>Kategorie</strong>
+<div id="categories"></div>
+</aside>
+<div class="content">
+<video id="player" controls playsinline></video>
+<div id="nowPlaying" class="muted">Wybierz kanał z listy.</div>
+<div id="channelList"></div>
+</div>
+</div>
+</section>
+<section id="programs" class="panel">
+<h2>Programy</h2>
+<div class="card">
+<p>Lista kanałów z Twojej playlisty M3U pojawi się tutaj.</p>
+<div id="programList" class="muted">Najpierw wczytaj playlistę w Ustawieniach.</div>
+</div>
 </section>
 
-<section class="view" id="view-programs">
-  <div class="settings-card">
-    <h2>Programy</h2>
-
-    <p class="help">
-      Tutaj pojawią się informacje EPG, jeśli Twoja playlista
-      zawiera dane programu. Sama lista M3U może nie zawierać ramówki.
-    </p>
-
-    <div id="program-list" class="panel">
-      <div class="empty">
-        Wczytaj playlistę z danymi EPG lub wybierz kanał.
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="view" id="view-settings">
-
-  <div class="settings-card">
-    <h2>Wczytaj playlistę M3U</h2>
-
-    <p class="help">
-      Użyj własnej playlisty. Możesz wkleić adres M3U
-      albo wybrać plik z telefonu.
-    </p>
-
-    <div class="field">
-      <input
-        id="playlist-url"
-        type="url"
-        placeholder="https://adres-twojej-listy/playlist.m3u"
-      >
-
-      <button class="action primary" id="load-url" type="button">
-        Wczytaj URL
-      </button>
-    </div>
-
-    <p class="help" style="margin-top:14px">
-      Lub wybierz plik z urządzenia:
-    </p>
-
-    <div class="field">
-      <input
-        id="playlist-file"
-        type="file"
-        accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl"
-      >
-
-      <button class="action primary" id="load-file" type="button">
-        Wczytaj plik
-      </button>
-    </div>
-
-    <div class="notice" id="playlist-info">
-      Nie wczytano playlisty.
-    </div>
-  </div>
-
-  <div class="settings-card">
-    <h2>Obsługa</h2>
-
-    <p class="help">
-      Po wczytaniu listy wybierz kategorię, a następnie kanał.
-      Jeśli transmisja nie rusza, może wymagać innego źródła
-      lub nie obsługiwać odtwarzania w przeglądarce.
-    </p>
-
-    <button class="action" id="clear-list" type="button">
-      Wyczyść playlistę
-    </button>
-  </div>
-
+<section id="settings" class="panel">
+<h2>Ustawienia</h2>
+<div class="card">
+<strong>Wczytaj playlistę M3U z telefonu</strong>
+<input type="file" id="fileInput" accept=".m3u,.m3u8,.txt">
+<p class="muted">Wybierz plik M3U zapisany w telefonie.</p>
+</div>
+<div class="card" style="margin-top:12px">
+<strong>Wczytaj playlistę z adresu URL</strong>
+<input id="playlistUrl" type="url" placeholder="Wklej adres playlisty M3U">
+<button class="btn" id="loadUrl">Wczytaj playlistę</button>
+<p class="muted">Adres musi prowadzić do playlisty, do której masz dostęp.</p>
+</div>
+<div id="status" class="muted" style="margin-top:12px">Nie wczytano jeszcze playlisty.</div>
 </section>
 </main>
 
 <script>
-(() => {
+(function(){
 "use strict";
 
-const $ = id => document.getElementById(id);
+let channels=[];
+let currentCategory="Wszystkie";
+let currentIndex=-1;
 
-const state = {
-  channels: [],
-  category: "Wszystkie",
-  current: -1,
-  hls: null
-};
+const $=id=>document.getElementById(id);
 
-const video = $("video");
-
-function setStatus(message) {
-  $("status").textContent = message;
+function showTab(tab){
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ const panel=$(tab);
+ if(panel) panel.classList.add("active");
+ const button=document.querySelector('nav button[data-tab="'+tab+'"]');
+ if(button) button.classList.add("active");
 }
 
-/* PRZEŁĄCZANIE ZAKŁADEK */
+document.querySelectorAll("nav button").forEach(button=>{
+ button.addEventListener("click",()=>showTab(button.dataset.tab));
+});
 
-function showView(name) {
-  document.querySelectorAll(".tab").forEach(button => {
-    const active = button.dataset.view === name;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-selected", String(active));
+function parseM3U(text){
+ const lines=text.replace(/\r/g,"").split("\n");
+ const result=[];
+ let info="";
+ for(const line of lines){
+  const s=line.trim();
+  if(s.startsWith("#EXTINF")){
+   info=s;
+  }else if(s && !s.startsWith("#") && info){
+   const name=(info.split(",").pop()||"Kanał").trim();
+   const group=(info.match(/group-title="([^"]*)"/)||[])[1]||"Pozostałe";
+   result.push({name,url:s,group});
+   info="";
+  }
+ }
+ return result;
+}
+
+function renderCategories(){
+ const groups=["Wszystkie",...new Set(channels.map(c=>c.group))];
+ $("categories").innerHTML="";
+ groups.forEach(group=>{
+  const button=document.createElement("button");
+  button.textContent=group;
+  button.addEventListener("click",()=>{
+   currentCategory=group;
+   renderChannels();
   });
-
-  document.querySelectorAll(".view").forEach(view => {
-    view.classList.toggle(
-      "active",
-      view.id === "view-" + name
-    );
-  });
-
-  if (name === "tv") renderChannels();
+  $("categories").appendChild(button);
+ });
 }
 
-document.querySelectorAll(".tab").forEach(button => {
-  button.addEventListener("click", () => {
-    showView(button.dataset.view);
-  });
+function renderChannels(){
+ const list=$("channelList");
+ list.innerHTML="";
+ channels.forEach((channel,index)=>{
+  if(currentCategory!=="Wszystkie" && channel.group!==currentCategory) return;
+  const button=document.createElement("button");
+  button.className="channel"+(index===currentIndex?" selected":"");
+  button.textContent=channel.name;
+  button.addEventListener("click",()=>playChannel(index));
+  list.appendChild(button);
+ });
+}
+  function playChannel(index){
+ const channel=channels[index];
+ if(!channel) return;
+ currentIndex=index;
+ const player=$("player");
+ player.src=channel.url;
+ player.play().catch(()=>{});
+ $("nowPlaying").textContent="Teraz oglądasz: "+channel.name;
+ renderChannels();
+}
+
+function loadPlaylist(text){
+ const parsed=parseM3U(text);
+ if(!parsed.length){
+  $("status").textContent="Nie znaleziono kanałów. Sprawdź plik lub adres M3U.";
+  return;
+ }
+ channels=parsed;
+ currentCategory="Wszystkie";
+ currentIndex=-1;
+ renderCategories();
+ renderChannels();
+ $("programList").textContent="Wczytano kanałów: "+channels.length;
+ $("status").textContent="Gotowe! Wczytano "+channels.length+" kanałów.";
+ showTab("tv");
+}
+
+$("fileInput").addEventListener("change",async event=>{
+ const file=event.target.files[0];
+ if(!file) return;
+ try{
+  loadPlaylist(await file.text());
+ }catch(error){
+  $("status").textContent="Nie udało się odczytać pliku.";
+ }
 });
 
-/* ODCZYT PLAYLISTY M3U */
-
-function parseM3U(text) {
-  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
-  const result = [];
-  let pending = null;
-
-  for (const raw of lines) {
-    const line = raw.trim();
-
-    if (!line) continue;
-
-    if (line.startsWith("#EXTINF")) {
-      const comma = line.indexOf(",");
-      const attrs = comma >= 0 ? line.slice(0, comma) : line;
-      const name = comma >= 0
-        ? line.slice(comma + 1).trim()
-        : "Kanał";
-
-      const getAttr = key => {
-        const match = attrs.match(
-          new RegExp("(?:^|\\s)" + key + '="([^"]*)"', "i")
-        );
-        return match ? match[1] : "";
-      };
-
-      pending = {
-        name: name || getAttr("tvg-name") || "Kanał",
-        group: getAttr("group-title") || "Pozostałe",
-        logo: getAttr("tvg-logo") || "",
-        url: ""
-      };
-
-    } else if (!line.startsWith("#") && pending) {
-      pending.url = line;
-      result.push(pending);
-      pending = null;
-    }
-  }
-
-  return result;
-}
-
-/* KATEGORIE */
-
-function categories() {
-  return [
-    "Wszystkie",
-    ...new Set(state.channels.map(c => c.group || "Pozostałe"))
-  ];
-}
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, ch => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[ch]));
-}
-
-function renderCategories() {
-  const host = $("categories");
-  host.innerHTML = "";
-
-  categories().forEach(name => {
-    const count = name === "Wszystkie"
-      ? state.channels.length
-      : state.channels.filter(c => c.group === name).length;
-
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "item" +
-      (state.category === name ? " selected" : "");
-
-    button.innerHTML =
-      `<span>${escapeHtml(name)}</span>` +
-      `<span class="count">${count}</span>`;
-
-    button.addEventListener("click", () => {
-      state.category = name;
-      renderCategories();
-      renderChannels();
-    });
-
-    host.appendChild(button);
-  });
-}
-
-/* LISTA KANAŁÓW */
-
-function visibleChannels() {
-  const term = $("channel-search").value
-    .trim()
-    .toLocaleLowerCase();
-
-  return state.channels
-    .map((channel, index) => ({ ...channel, index }))
-    .filter(c =>
-      (state.category === "Wszystkie" ||
-       c.group === state.category) &&
-      c.name.toLocaleLowerCase().includes(term)
-    );
-}
-
-function renderChannels() {
-  const host = $("channels");
-  host.innerHTML = "";
-
-  const list = visibleChannels();
-
-  if (!list.length) {
-    host.innerHTML =
-      '<div class="empty">Brak kanałów w tej kategorii.</div>';
-    return;
-  }
-
-  list.forEach(channel => {
-    const button = document.createElement("button");
-    button.type = "button";
-
-    button.className = "item" +
-      (state.current === channel.index ? " selected" : "");
-
-    if (channel.logo) {
-      const img = document.createElement("img");
-      img.className = "channel-logo";
-      img.alt = "";
-      img.loading = "lazy";
-      img.src = channel.logo;
-      img.onerror = () => img.remove();
-      button.appendChild(img);
-    }
-
-    const label = document.createElement("span");
-    label.textContent = channel.name;
-    button.appendChild(label);
-
-    button.addEventListener("click", () => {
-      playChannel(channel.index);
-    });
-
-    host.appendChild(button);
-  });
-}
-
-/* ZATRZYMANIE ODTWARZACZA */
-
-function stopPlayer() {
-  if (state.hls) {
-    state.hls.destroy();
-    state.hls = null;
-  }
-
-  video.pause();
-  video.removeAttribute("src");
-  video.load();
-}
-
-/* WYBÓR KANAŁU */
-
-async function playChannel(index) {
-  const channel = state.channels[index];
-  if (!channel) return;
-
-  state.current = index;
-  stopPlayer();
-
-  $("placeholder").style.display = "none";
-  $("now-title").textContent = channel.name;
-  $("now-sub").textContent = channel.group || "Kanał";
-
-  setStatus("Ładowanie kanału…");
-
-  const url = channel.url;
-
-  try {
-    if (
-      /\.m3u8($|[?#])/i.test(url) &&
-      window.Hls &&
-      Hls.isSupported()
-    ) {
-      state.hls = new Hls();
-      state.hls.loadSource(url);
-      state.hls.attachMedia(video);
-
-      state.hls.on(
-        Hls.Events.MANIFEST_PARSED,
-        () => video.play().catch(() => {})
-      );
-
-      state.hls.on(Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) setStatus("Błąd transmisji");
-      });
-
-    } else if (
-      video.canPlayType("application/vnd.apple.mpegurl") ||
-      !/\.m3u8($|[?#])/i.test(url)
-    ) {
-      video.src = url;
-      await video.play().catch(() => {});
-
-    } else {
-      throw new Error(
-        "Ta przeglądarka nie obsługuje tego strumienia."
-      );
-    }
-
-    setStatus("Wybrano kanał");
-
-  } catch (error) {
-    setStatus("Nie można odtworzyć");
-    $("now-sub").textContent =
-      error.message || "Sprawdź adres transmisji.";
-  }
-
-  renderChannels();
-  renderPrograms(channel);
-}
-</script>
-
-/* PROGRAMY */
-
-function renderPrograms(channel) {
-  const host = $("program-list");
-  host.innerHTML = "";
-
-  const row = document.createElement("div");
-  row.className = "program-row";
-
-  const name = document.createElement("div");
-  name.className = "program-name";
-  name.textContent = channel
-    ? channel.name
-    : "Brak wybranego kanału";
-
-  const meta = document.createElement("div");
-  meta.className = "program-meta";
-  meta.textContent = channel
-    ? "Wybrany kanał • Ramówka EPG nie została dołączona do tej playlisty."
-    : "Wybierz kanał w zakładce Telewizja.";
-
-  row.append(name, meta);
-  host.appendChild(row);
-}
-
-/* WCZYTYWANIE PLAYLISTY */
-
-function loadText(text, label) {
-  const parsed = parseM3U(text);
-
-  if (!parsed.length) {
-    setStatus("Lista pusta");
-    $("playlist-info").textContent =
-      "Nie znaleziono kanałów. Sprawdź, czy plik jest w formacie M3U.";
-    return;
-  }
-
-  stopPlayer();
-
-  state.channels = parsed;
-  state.category = "Wszystkie";
-  state.current = -1;
-
-  $("now-title").textContent = "Nie wybrano kanału";
-  $("now-sub").textContent = "Wybierz kanał z listy.";
-  $("placeholder").style.display = "block";
-
-  $("playlist-info").textContent =
-    `Wczytano: ${label} • Kanały: ${parsed.length}`;
-
-  setStatus(`Kanały: ${parsed.length}`);
-
-  renderCategories();
-  renderChannels();
-  renderPrograms(null);
-
-  showView("tv");
-}
-
-/* WCZYTYWANIE PLIKU */
-
-$("load-file").addEventListener("click", async () => {
-  const file = $("playlist-file").files[0];
-
-  if (!file) {
-    setStatus("Wybierz plik M3U");
-    return;
-  }
-
-  try {
-    loadText(await file.text(), file.name);
-  } catch (error) {
-    setStatus("Nie udało się odczytać pliku");
-  }
+$("loadUrl").addEventListener("click",async()=>{
+ const url=$("playlistUrl").value.trim();
+ if(!url){
+  $("status").textContent="Wklej najpierw adres playlisty.";
+  return;
+ }
+ $("status").textContent="Wczytywanie playlisty...";
+ try{
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("Błąd pobierania");
+  loadPlaylist(await response.text());
+ }catch(error){
+  $("status").textContent="Nie udało się pobrać playlisty. Serwer może blokować dostęp z przeglądarki.";
+ }
 });
-
-/* WCZYTYWANIE ADRESU URL */
-
-$("load-url").addEventListener("click", async () => {
-  const url = $("playlist-url").value.trim();
-
-  if (!url) {
-    setStatus("Wklej adres playlisty");
-    return;
-  }
-
-  setStatus("Pobieranie playlisty…");
-
-  try {
-    const response = await fetch(url);
-
-    if (!response.ok) {
-      throw new Error("HTTP " + response.status);
-    }
-
-    loadText(await response.text(), url);
-
-  } catch (error) {
-    setStatus("Nie udało się pobrać");
-
-    $("playlist-info").textContent =
-      "Pobranie z adresu nie powiodło się. Serwer może blokować dostęp z przeglądarki. Spróbuj pobrać plik M3U na telefon i wczytać go z urządzenia.";
-  }
-});
-
-/* WYSZUKIWANIE */
-
-$("channel-search").addEventListener(
-  "input",
-  renderChannels
-);
-
-/* NASTĘPNY I POPRZEDNI KANAŁ */
-
-$("next-btn").addEventListener("click", () => {
-  if (state.channels.length) {
-    playChannel(
-      (state.current + 1 + state.channels.length) %
-      state.channels.length
-    );
-  }
-});
-
-$("prev-btn").addEventListener("click", () => {
-  if (state.channels.length) {
-    playChannel(
-      (state.current - 1 + state.channels.length) %
-      state.channels.length
-    );
-  }
-});
-
-/* PEŁNY EKRAN */
-
-$("fullscreen-btn").addEventListener("click", () => {
-  if (video.requestFullscreen) {
-    video.requestFullscreen();
-  } else if (video.webkitEnterFullscreen) {
-    video.webkitEnterFullscreen();
-  }
-});
-
-/* WYCZYSZCZENIE LISTY */
-
-$("clear-list").addEventListener("click", () => {
-  stopPlayer();
-
-  state.channels = [];
-  state.current = -1;
-  state.category = "Wszystkie";
-
-  $("categories").innerHTML =
-    '<div class="empty">Wczytaj własną listę M3U w Ustawieniach.</div>';
-
-  $("channels").innerHTML =
-    '<div class="empty">Brak kanałów.</div>';
-
-  $("playlist-info").textContent =
-    "Nie wczytano playlisty.";
-
-  $("now-title").textContent =
-    "Nie wybrano kanału";
-
-  $("now-sub").textContent =
-    "MyTV Pro • Odtwarzacz";
-
-  $("placeholder").style.display = "block";
-
-  setStatus("Wyczyszczono");
-});
-
-/* STATUS ODTWARZANIA */
-
-video.addEventListener("playing", () => {
-  setStatus("Odtwarzanie");
-});
-
-video.addEventListener("waiting", () => {
-  setStatus("Buforowanie…");
-});
-
-video.addEventListener("error", () => {
-  if (state.current >= 0) {
-    setStatus("Błąd odtwarzania");
-  }
-});
-
-/* START APLIKACJI */
-
-renderPrograms(null);
 
 })();
 </script>
