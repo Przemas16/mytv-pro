@@ -3,101 +3,263 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090e19">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131c">
 <title>MyTV Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090e19;color:#fff;font-family:Arial,sans-serif}
-header{height:75px;padding:20px 25px;background:#111a2b;border-bottom:1px solid #26334b}
-.logo{font-size:27px;font-weight:bold;color:#38a5ff}
-.logo span{color:white}
-main{display:flex;min-height:calc(100vh - 75px)}
-nav{width:190px;flex-shrink:0;background:#101827;padding:20px 12px}
-nav button{display:block;width:100%;padding:15px;margin-bottom:8px;background:transparent;color:#cbd5e1;border:0;text-align:left;border-radius:8px;font-size:15px;cursor:pointer}
-nav button.active,nav button:hover{background:#1769c2;color:white}
-.content{padding:25px;flex:1;min-width:0}
-h1{font-size:25px}
-.search{width:100%;max-width:450px;padding:13px;border:1px solid #34445e;border-radius:8px;background:#151f31;color:white}
-.categories{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
-.categories button{padding:10px 17px;border:0;border-radius:20px;background:#1a2940;color:white;cursor:pointer}
-.categories button.active{background:#1685ed}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:15px}
-.channel{background:#151f31;border:1px solid #263750;border-radius:12px;padding:22px 10px;text-align:center;min-height:115px;cursor:pointer}
-.channel .icon{font-size:32px}
-.channel strong{display:block;margin-top:12px}
-.empty{color:#91a1b8;margin-top:25px}
-footer{color:#718096;text-align:center;padding:20px}
-@media(max-width:600px){
-main{display:block}
-nav{width:100%;display:flex;overflow-x:auto;padding:8px}
-nav button{min-width:105px;margin:0 4px;text-align:center}
-.content{padding:17px}
-}
+body{margin:0;background:#10131c;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px;background:#191f2e;border-bottom:1px solid #30394d}
+header h1{margin:0;color:#55b8ff;font-size:26px}
+header p{margin:6px 0 0;color:#aab4c8;font-size:12px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#171c29}
+button{border:0;border-radius:8px;padding:12px 15px;background:#293449;color:#fff;font-size:14px;cursor:pointer}
+button.active,button.primary{background:#168bd2}
+main{padding:14px;max-width:1000px;margin:auto}
+input,select{width:100%;padding:13px;border-radius:8px;border:1px solid #39445a;background:#1a2130;color:#fff;margin:7px 0;font-size:14px}
+h2{font-size:19px;margin:20px 0 12px}
+#playerBox{background:#05070b;border-radius:12px;overflow:hidden}
+video{width:100%;display:block;max-height:430px;background:#000}
+#now{padding:13px;color:#c1cce0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}
+.channel{background:#1b2333;border:1px solid #303b50;border-radius:10px;padding:13px;min-height:88px;cursor:pointer}
+.channel:hover{border-color:#168bd2}
+.channel strong{display:block;font-size:14px;margin-bottom:8px}
+.channel small{color:#aab4c8}
+.star{float:right;color:#ffd45c}
+.panel{background:#1b2333;border-radius:10px;padding:14px;margin:12px 0}
+.muted{color:#aab4c8;font-size:13px;line-height:1.5}
+.hidden{display:none!important}
+footer{text-align:center;color:#738097;padding:25px;font-size:12px}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">MyTV <span>PRO</span></div>
+<h1>📺 MyTV Pro</h1>
+<p>Twoja telewizja w jednym miejscu</p>
 </header>
 
-<main>
-<nav id="menu">
-<button class="active" data-page="Start">🏠 Start</button>
-<button data-page="Kanały TV">📺 Kanały TV</button>
-<button data-page="Ulubione">⭐ Ulubione</button>
-<button data-page="Program TV">📅 Program TV</button>
-<button data-page="Ustawienia">⚙️ Ustawienia</button>
+<nav>
+<button class="active" onclick="showPage('home',this)">Start</button>
+<button onclick="showPage('channels',this)">Kanały TV</button>
+<button onclick="showPage('favorites',this)">Ulubione</button>
+<button onclick="showPage('settings',this)">Ustawienia</button>
 </nav>
 
-<section class="content">
-<h1 id="heading">Witaj w MyTV Pro</h1>
-<p>Twoja telewizja w jednym miejscu.</p>
-
-<input id="search" class="search" placeholder="🔎 Szukaj kanału...">
-
-<div class="categories">
-<button class="active">Wszystkie</button>
-<button>Polska</button>
-<button>Niemcy</button>
-<button>Sport</button>
-<button>Filmy</button>
-<button>Dzieci</button>
+<main>
+<section id="home">
+<div id="playerBox">
+<video id="video" controls playsinline></video>
+<div id="now">Wybierz kanał, aby rozpocząć oglądanie.</div>
 </div>
+<h2>Dostępne kanały</h2>
+<div class="grid" id="homeChannels"></div>
+<p class="muted">Dostępność transmisji zależy od nadawcy.</p>
+</section>
 
+<section id="channels" class="hidden">
 <h2>Kanały telewizyjne</h2>
-
-<div class="grid" id="channels">
-<div class="channel"><div class="icon">📺</div><strong>Moje kanały</strong></div>
-<div class="channel"><div class="icon">⭐</div><strong>Ulubione</strong></div>
-<div class="channel"><div class="icon">🎬</div><strong>Filmy</strong></div>
-<div class="channel"><div class="icon">⚽</div><strong>Sport</strong></div>
+<input id="search" placeholder="🔎 Szukaj kanału..." oninput="renderChannels()">
+<div id="filters">
+<button class="active" onclick="setCategory('Wszystkie',this)">Wszystkie</button>
+<button onclick="setCategory('Polska',this)">Polska</button>
+<button onclick="setCategory('Niemcy',this)">Niemcy</button>
+<button onclick="setCategory('Inne',this)">Inne</button>
 </div>
+<div class="grid" id="channelList"></div>
+</section>
 
-<p class="empty" id="empty">Dodaj własną playlistę, aby wyświetlić kanały.</p>
-<footer>MyTV Pro © 2026</footer>
+<section id="favorites" class="hidden">
+<h2>Ulubione kanały</h2>
+<div class="grid" id="favoriteList"></div>
+</section>
+
+<section id="settings" class="hidden">
+<h2>Ustawienia</h2>
+<div class="panel">
+<strong>📂 Import playlisty M3U/M3U8</strong>
+<p class="muted">Wybierz plik z telefonu.</p>
+<input type="file" id="playlistFile" accept=".m3u,.m3u8,.txt">
+<button class="primary" onclick="importPlaylist()">Wczytaj playlistę</button>
+</div>
+<div class="panel">
+<strong>➕ Dodaj własny kanał</strong>
+<input id="newName" placeholder="Nazwa kanału">
+<input id="newUrl" placeholder="Adres transmisji M3U8 lub strony">
+<select id="newCategory">
+<option value="Polska">Polska</option>
+<option value="Niemcy">Niemcy</option>
+<option value="Inne">Inne</option>
+</select>
+<button class="primary" onclick="addChannel()">Dodaj kanał</button>
+</div>
+<div class="panel">
+<strong>🗑️ Zarządzanie kanałami</strong>
+<p class="muted">Możesz usunąć wszystkie dodane kanały.</p>
+<button onclick="clearCustom()">Usuń własne kanały</button>
+</div>
+<div class="panel">
+<strong>ℹ️ Informacje</strong>
+<p class="muted">Dodawaj tylko transmisje, do których masz prawo dostępu. Niektóre oficjalne strony nie pozwalają na odtwarzanie w zewnętrznym odtwarzaczu.</p>
+</div>
 </section>
 </main>
 
+<footer>MyTV Pro · Twoja własna telewizja</footer>
+
 <script>
-const menuButtons=document.querySelectorAll('#menu button');
-const heading=document.getElementById('heading');
+const official=[
+{name:"ARD Mediathek",category:"Niemcy",url:"https://www.ardmediathek.de/"},
+{name:"ZDF",category:"Niemcy",url:"https://www.zdf.de/"},
+{name:"ARTE",category:"Niemcy",url:"https://www.arte.tv/"},
+{name:"TVP World",category:"Polska",url:"https://tvpworld.com/"}
+];
 
-menuButtons.forEach(button=>{
-button.addEventListener('click',()=>{
-menuButtons.forEach(b=>b.classList.remove('active'));
-button.classList.add('active');
-heading.textContent=button.dataset.page;
-});
-});
+let custom=JSON.parse(localStorage.getItem("mytv_custom")||"[]");
+let favorites=JSON.parse(localStorage.getItem("mytv_favs")||"[]");
+let category="Wszystkie";
+let hls=null;
 
-const search=document.getElementById('search');
-search.addEventListener('input',()=>{
-const query=search.value.toLowerCase();
-document.querySelectorAll('.channel').forEach(channel=>{
-channel.style.display=channel.textContent.toLowerCase().includes(query)?'block':'none';
-});
-});
+function allChannels(){return [...official,...custom];}
+
+function save(){
+localStorage.setItem("mytv_custom",JSON.stringify(custom));
+localStorage.setItem("mytv_favs",JSON.stringify(favorites));
+}
+
+function showPage(id,btn){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+renderAll();
+}
+
+function setCategory(value,btn){
+category=value;
+document.querySelectorAll("#filters button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+renderChannels();
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,ch=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[ch]);
+}
+
+function channelCard(c){
+let index=allChannels().indexOf(c);
+let fav=favorites.includes(c.name+"|"+c.url);
+return `<div class="channel" onclick="playChannel(${index})">
+<span class="star" onclick="event.stopPropagation();toggleFavorite(${index})">${fav?"★":"☆"}</span>
+<strong>${escapeHTML(c.name)}</strong>
+<small>${escapeHTML(c.category)}</small>
+</div>`;
+}
+
+function renderChannels(){
+let q=(document.getElementById("search")?.value||"").toLowerCase();
+let list=allChannels().filter(c=>
+(category==="Wszystkie"||c.category===category)&&
+c.name.toLowerCase().includes(q)
+);
+document.getElementById("channelList").innerHTML=
+list.map(channelCard).join("")||"<p>Brak kanałów.</p>";
+}
+
+function renderAll(){
+document.getElementById("homeChannels").innerHTML=allChannels().map(channelCard).join("");
+document.getElementById("favoriteList").innerHTML=
+allChannels().filter(c=>favorites.includes(c.name+"|"+c.url))
+.map(channelCard).join("")||"<p>Nie masz jeszcze ulubionych kanałów.</p>";
+renderChannels();
+}
+
+function toggleFavorite(index){
+let c=allChannels()[index];
+let key=c.name+"|"+c.url;
+favorites=favorites.includes(key)?favorites.filter(x=>x!==key):[...favorites,key];
+save();
+renderAll();
+}
+
+function playChannel(index){
+let c=allChannels()[index];
+if(!c)return;
+document.getElementById("now").textContent="Wybrano: "+c.name;
+let video=document.getElementById("video");
+if(hls){hls.destroy();hls=null;}
+video.pause();
+video.removeAttribute("src");
+video.load();
+
+if(c.url.endsWith(".m3u8")&&Hls.isSupported()){
+hls=new Hls();
+hls.loadSource(c.url);
+hls.attachMedia(video);
+hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play());
+}else if(video.canPlayType("application/vnd.apple.mpegurl")){
+video.src=c.url;
+video.play();
+}else{
+window.open(c.url,"_blank");
+}
+}
+
+function addChannel(){
+let name=document.getElementById("newName").value.trim();
+let url=document.getElementById("newUrl").value.trim();
+let cat=document.getElementById("newCategory").value;
+if(!name||!url){alert("Wpisz nazwę i adres kanału.");return;}
+try{
+let parsed=new URL(url);
+if(!["http:","https:"].includes(parsed.protocol))throw new Error();
+}catch(e){alert("Podaj prawidłowy adres zaczynający się od https:// lub http://");return;}
+custom.push({name,url,category:cat});
+save();
+document.getElementById("newName").value="";
+document.getElementById("newUrl").value="";
+renderAll();
+alert("Kanał dodany!");
+}
+
+function importPlaylist(){
+let file=document.getElementById("playlistFile").files[0];
+if(!file){alert("Najpierw wybierz plik M3U.");return;}
+let reader=new FileReader();
+reader.onload=function(){
+let lines=reader.result.split(/\r?\n/);
+let name="";
+let added=0;
+for(let line of lines){
+line=line.trim();
+if(line.startsWith("#EXTINF")){
+name=line.split(",").pop().trim()||"Kanał";
+}else if(line&&!line.startsWith("#")&&/^https?:\/\//i.test(line)){
+custom.push({name:name||"Kanał",url:line,category:"Inne"});
+name="";
+added++;
+}
+}
+save();
+renderAll();
+alert("Dodano kanałów: "+added);
+};
+reader.readAsText(file);
+}
+
+function clearCustom(){
+if(confirm("Czy na pewno usunąć wszystkie własne kanały?")){
+custom=[];
+save();
+renderAll();
+alert("Usunięto własne kanały.");
+}
+}
+
+renderAll();
 </script>
 </body>
 </html>
