@@ -1,1 +1,104 @@
 
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>MyTV Pro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#fff;font-family:Arial,sans-serif}
+header{height:70px;background:#111827;padding:20px 24px;font-size:25px;font-weight:bold;color:#35dfbd}
+main{padding:22px;max-width:1000px;margin:auto}
+h2{margin-top:5px}
+.panel{background:#151e30;padding:20px;border-radius:14px;margin:18px 0}
+button,.upload{background:#35dfbd;color:#07151a;border:0;border-radius:9px;padding:13px 18px;font-weight:bold;cursor:pointer;display:inline-block}
+input[type=file]{display:none}
+input[type=search]{width:100%;padding:14px;border-radius:9px;border:1px solid #35445e;background:#101827;color:white;margin:15px 0}
+.channel{background:#1b2940;padding:16px;border-radius:10px;margin:9px 0;cursor:pointer}
+.channel:hover{background:#293c5b}
+small{color:#aab8cf}
+#player{width:100%;background:#000;border-radius:12px;margin-top:15px;max-height:420px}
+#status{color:#35dfbd;margin-top:12px}
+</style>
+</head>
+<body>
+<header>MyTV Pro</header>
+<main>
+<h2>Twoja telewizja</h2>
+<p><small>Własna lista kanałów • Ulubione • Odtwarzacz</small></p>
+
+<div class="panel">
+<h3>Dodaj listę kanałów</h3>
+<label class="upload" for="playlist">+ Wybierz plik M3U</label>
+<input id="playlist" type="file" accept=".m3u,.m3u8,.txt">
+<p id="status">Nie dodano jeszcze listy.</p>
+</div>
+
+<div class="panel">
+<h3>Wyszukaj kanał</h3>
+<input id="search" type="search" placeholder="Wpisz nazwę kanału...">
+<div id="channels">Brak kanałów. Dodaj plik M3U.</div>
+</div>
+
+<div class="panel">
+<h3>Odtwarzacz</h3>
+<video id="player" controls playsinline></video>
+<p id="playing">Wybierz kanał z listy.</p>
+</div>
+</main>
+
+<script>
+const fileInput=document.getElementById('playlist');
+const channels=document.getElementById('channels');
+const statusText=document.getElementById('status');
+const search=document.getElementById('search');
+const player=document.getElementById('player');
+const playing=document.getElementById('playing');
+let items=[];
+
+fileInput.addEventListener('change',async function(){
+const file=this.files[0];
+if(!file)return;
+const text=await file.text();
+const lines=text.split(/\r?\n/);
+items=[];
+let name='Kanał';
+for(const line of lines){
+const s=line.trim();
+if(s.startsWith('#EXTINF')){
+name=s.split(',').pop().trim()||'Kanał';
+}else if(s&&!s.startsWith('#')&&(s.startsWith('http://')||s.startsWith('https://'))){
+items.push({name,url:s});
+}
+}
+render();
+statusText.textContent='Załadowano kanałów: '+items.length;
+});
+
+function render(){
+channels.innerHTML='';
+const q=search.value.toLowerCase();
+const filtered=items.filter(x=>x.name.toLowerCase().includes(q));
+if(filtered.length===0){
+channels.textContent='Nie znaleziono kanałów.';
+return;
+}
+filtered.forEach(item=>{
+const div=document.createElement('div');
+div.className='channel';
+div.textContent='▶ '+item.name;
+div.addEventListener('click',()=>{
+player.src=item.url;
+player.play().catch(()=>{});
+playing.textContent='Wybrano: '+item.name;
+});
+channels.appendChild(div);
+});
+}
+search.addEventListener('input',render);
+</script>
+</body>
+</html>
+
