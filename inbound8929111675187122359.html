@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090f1d">
+  <meta name="description" content="MyTV Pro — Twoja własna telewizja">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>MyTV Pro</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">▶</span><span>MyTV <b>PRO</b></span></div>
+    <div class="top-actions">
+      <button id="importBtn" class="outline">＋ Dodaj playlistę</button>
+      <button id="settingsBtn" class="icon-btn" aria-label="Ustawienia">⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> TWOJA TELEWIZJA</div>
+        <h1>Wszystkie kanały.<br><span>Jedno miejsce.</span></h1>
+        <p>Dodaj własną playlistę M3U i zbuduj swoją listę telewizyjną.</p>
+        <button id="heroImport" class="primary">＋ Dodaj pierwszą playlistę</button>
+      </div>
+      <div class="hero-art"><div class="screen"><div class="screen-glow"></div><div class="play">▶</div><small>MYTV PRO</small></div></div>
+    </section>
+
+    <section class="stats">
+      <div><strong id="channelCount">0</strong><span>KANAŁÓW</span></div>
+      <div><strong id="groupCount">0</strong><span>KATEGORII</span></div>
+      <div><strong id="favoriteCount">0</strong><span>ULUBIONYCH</span></div>
+    </section>
+
+    <section class="player-section">
+      <div class="section-heading"><div><span class="eyebrow">ODTWARZACZ</span><h2>Teraz oglądasz</h2></div><span id="playerStatus" class="status">Wybierz kanał</span></div>
+      <div class="player-wrap">
+        <video id="video" controls playsinline></video>
+        <div id="playerPlaceholder" class="player-placeholder"><div class="big-play">▶</div><b>Wybierz kanał, aby rozpocząć</b><span>Obsługiwane są strumienie dostępne bez dodatkowych zabezpieczeń.</span></div>
+      </div>
+      <div class="now-playing"><div><b id="playingName">Brak wybranego kanału</b><span id="playingGroup">Twoja lista TV</span></div><button id="stopBtn" class="outline small">Zatrzymaj</button></div>
+    </section>
+
+    <section class="channels-section">
+      <div class="section-heading"><div><span class="eyebrow">BIBLIOTEKA</span><h2>Twoje kanały</h2></div><span id="listCount" class="muted">0 pozycji</span></div>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Szukaj kanału…" autocomplete="off">
+        <select id="groupFilter"><option value="all">Wszystkie kategorie</option></select>
+        <button id="favoritesOnly" class="outline">☆ Ulubione</button>
+      </div>
+      <div id="emptyState" class="empty-state"><div class="empty-icon">▤</div><b>Twoja lista jest jeszcze pusta</b><p>Zaimportuj playlistę M3U, aby wyświetlić kanały.</p><button class="primary" id="emptyImport">＋ Importuj M3U</button></div>
+      <div id="channelGrid" class="channel-grid"></div>
+    </section>
+
+    <section class="epg-section">
+      <div class="section-heading"><div><span class="eyebrow">RAMÓWKA</span><h2>Program TV (EPG)</h2></div></div>
+      <div class="epg-card"><span class="epg-icon">▦</span><div><b>Program telewizyjny</b><p>W kolejnej wersji dodamy import XMLTV i dopasowanie audycji do kanałów.</p></div><span class="coming">WKRÓTCE</span></div>
+    </section>
+  </main>
+
+  <footer>MYTV PRO <span>•</span> Twoja telewizja, Twoje zasady</footer>
+
+  <input id="fileInput" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl" hidden>
+  <dialog id="importDialog">
+    <form method="dialog" class="dialog-content">
+      <button class="close" value="cancel" aria-label="Zamknij">×</button>
+      <span class="eyebrow">IMPORT ŹRÓDŁA</span><h2>Dodaj playlistę M3U</h2>
+      <p>Wybierz plik M3U zapisany na telefonie. Korzystaj tylko z playlist i transmisji, do których masz prawo dostępu.</p>
+      <button type="button" id="chooseFile" class="primary full">Wybierz plik z telefonu</button>
+      <div class="or">LUB</div>
+      <label for="playlistUrl">Adres URL playlisty M3U</label>
+      <input id="playlistUrl" type="url" placeholder="https://przyklad.pl/lista.m3u">
+      <p class="hint">Niektóre serwery blokują odczyt z przeglądarki (CORS). Wtedy użyj importu pliku.</p>
+      <button id="urlImport" type="button" class="outline full">Dodaj z adresu</button>
+      <div id="importMessage" class="message"></div>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" class="dialog-content">
+      <button class="close" value="cancel" aria-label="Zamknij">×</button>
+      <span class="eyebrow">USTAWIENIA</span><h2>MyTV Pro</h2>
+      <p>Playlisty i ulubione są przechowywane lokalnie w tej przeglądarce.</p>
+      <button type="button" id="clearBtn" class="danger full">Usuń wszystkie kanały i playlisty</button>
+      <p class="hint">To prototyp. Nie zawiera kanałów telewizyjnych ani płatnych treści.</p>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
+  <script src="app.js"></script>
+</body>
+</html>

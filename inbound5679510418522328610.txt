@@ -1,0 +1,27 @@
+MYTV PRO — PIERWSZA WERSJA
+
+Co to jest:
+- Prototyp aplikacji PWA do zarządzania własną playlistą M3U.
+- Kanały i ulubione są zapisywane lokalnie w przeglądarce.
+- Nie zawiera żadnych kanałów ani źródeł telewizyjnych.
+- Odtwarzanie zależy od formatu strumienia, CORS, dostępności serwera i ewentualnych zabezpieczeń.
+
+WAŻNE OGRANICZENIE:
+Aby zainstalować PWA jako aplikację, pliki muszą być opublikowane pod adresem HTTPS (np. GitHub Pages). Samo otwarcie index.html z pamięci telefonu nie daje pełnej instalacji PWA.
+
+PLIKI:
+index.html          — ekran aplikacji
+styles.css          — wygląd
+app.js              — import M3U, kanały, ulubione, odtwarzanie
+manifest.webmanifest — ustawienia instalacji
+sw.js               — cache/offline shell
+icon.svg            — ikona
+
+IMPORT:
+1. Otwórz Dodaj playlistę.
+2. Wybierz plik .m3u/.m3u8 z telefonu.
+3. Kanały powinny pojawić się na liście.
+4. Dotknij kanału, aby spróbować odtworzyć.
+
+Obsługiwane są zwykłe playlisty M3U z wpisami #EXTINF i adresem strumienia.
+Wtyczki Kodi można zintegrować tylko wtedy, gdy udostępniają kompatybilny eksport/URL. Nie wszystkie dodatki to umożliwiają.

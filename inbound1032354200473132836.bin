@@ -1,0 +1,11 @@
+{
+  "name": "MyTV Pro",
+  "short_name": "MyTV Pro",
+  "description": "Twoja własna telewizja",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090f1d",
+  "theme_color": "#090f1d",
+  "orientation": "any",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
